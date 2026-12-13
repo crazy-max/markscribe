@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # renovate: datasource=docker depName=golang versioning=docker
-ARG GO_VERSION="1.26"
+ARG GO_VERSION="1.27"
 # renovate: datasource=docker depName=tonistiigi/xx versioning=docker
 ARG XX_VERSION="1.10.0"
 
