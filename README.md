@@ -72,7 +72,7 @@ $ markscribe -write README.md templates/README.md.tpl 2>markscribe.log
 To install markscribe, simply run:
 
 ```console
-$ go install github.com/crazy-max/markscribe@dev
+$ go install github.com/crazy-max/markscribe
 ```
 
 ## Templates
