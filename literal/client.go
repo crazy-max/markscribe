@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/caarlos0/env/v6"
+	"github.com/caarlos0/env/v11"
 	graphql "github.com/hasura/go-graphql-client"
 	"golang.org/x/oauth2"
 )
