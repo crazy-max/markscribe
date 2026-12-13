@@ -29,7 +29,7 @@ func recentStars(count int) []Star {
 
 outer:
 	for {
-		variables := map[string]interface{}{
+		variables := map[string]any{
 			"username": graphql.String(username),
 			"count":    graphql.Int(count),
 			"after":    after,
@@ -50,7 +50,7 @@ outer:
 			if len(starredRepos) >= count {
 				break outer
 			}
-			after = graphql.NewString(v.Cursor)
+			after = new(v.Cursor)
 		}
 	}
 

@@ -116,7 +116,7 @@ func contributedRepositories() []Contribution {
 	var after *graphql.String
 	for {
 		var query recentContributionRepositoriesQuery
-		if err := queryGitHub(context.Background(), "contributedRepositories", &query, map[string]interface{}{"after": after}); err != nil {
+		if err := queryGitHub(context.Background(), "contributedRepositories", &query, map[string]any{"after": after}); err != nil {
 			panic(fmt.Errorf("querying recent contribution repository candidates: %w", err))
 		}
 		author.ID = query.Viewer.ID
@@ -129,7 +129,7 @@ func contributedRepositories() []Contribution {
 		if !page.HasNextPage {
 			break
 		}
-		after = graphql.NewString(page.EndCursor)
+		after = new(page.EndCursor)
 	}
 
 	// Avoid filtering and resolving repository metadata inside the PR connection.
@@ -142,7 +142,7 @@ func contributedRepositories() []Contribution {
 	after = nil
 	for {
 		var query contributionPullRequestsQuery
-		if err := queryGitHub(context.Background(), "contributedRepositories", &query, map[string]interface{}{"after": after}); err != nil {
+		if err := queryGitHub(context.Background(), "contributedRepositories", &query, map[string]any{"after": after}); err != nil {
 			panic(fmt.Errorf("querying contribution pull request repositories: %w", err))
 		}
 		for _, pr := range query.Viewer.PullRequests.Nodes {
@@ -158,12 +158,12 @@ func contributedRepositories() []Contribution {
 		if !page.HasNextPage {
 			break
 		}
-		after = graphql.NewString(page.EndCursor)
+		after = new(page.EndCursor)
 	}
 	for _, nameWithOwner := range upstream {
 		owner, name, _ := strings.Cut(string(nameWithOwner), "/")
 		var query contributionRepositoryQuery
-		variables := map[string]interface{}{
+		variables := map[string]any{
 			"owner": graphql.String(owner),
 			"name":  graphql.String(name),
 		}
@@ -213,7 +213,7 @@ func recentContributionOccurredAt(nameWithOwner string, author gitHubCommitAutho
 	}
 
 	var query recentContributionCommitQuery
-	variables := map[string]interface{}{
+	variables := map[string]any{
 		"owner":  graphql.String(owner),
 		"name":   graphql.String(name),
 		"author": author,

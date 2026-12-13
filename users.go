@@ -39,7 +39,7 @@ func recentFollowers(count int) []User {
 	defer logOperation("recentFollowers", "count", count)()
 
 	var users []User
-	variables := map[string]interface{}{
+	variables := map[string]any{
 		"username": graphql.String(username),
 		"count":    graphql.Int(count),
 	}

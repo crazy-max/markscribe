@@ -60,7 +60,7 @@ func TestGitHubLoggingPreservesRetriesAndRedactsSecrets(t *testing.T) {
 	var query struct {
 		Viewer struct{ Login graphql.String }
 	}
-	err := queryGitHub(context.Background(), "test-query", &query, map[string]interface{}{
+	err := queryGitHub(context.Background(), "test-query", &query, map[string]any{
 		"owner": graphql.String("example"), "password": graphql.String("secret-password"),
 	})
 	if err != nil {
@@ -145,7 +145,11 @@ func TestCLILoggingKeepsMarkdownOnStdout(t *testing.T) {
 	if err := os.WriteFile(path, []byte("# Generated Markdown\n"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	cmd := exec.Command(os.Args[0], "-test.run=^TestCLILoggingHelper$")
+	exe, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	cmd := exec.CommandContext(t.Context(), exe, "-test.run=^TestCLILoggingHelper$")
 	cmd.Env = append(os.Environ(), "MARKSCRIBE_LOGGING_TEST_TEMPLATE="+path, "GITHUB_TOKEN=")
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr
@@ -168,6 +172,5 @@ func TestCLILoggingHelper(t *testing.T) {
 	flag.CommandLine = flag.NewFlagSet("markscribe", flag.ExitOnError)
 	write = flag.String("write", "", "write output to")
 	os.Args = []string{"markscribe", path}
-	main()
-	os.Exit(0)
+	os.Exit(run())
 }

@@ -32,7 +32,7 @@ func sponsors(count int) []Sponsor {
 	defer logOperation("sponsors", "count", count)()
 
 	var sponsors []Sponsor
-	variables := map[string]interface{}{
+	variables := map[string]any{
 		"username": graphql.String(username),
 		"count":    graphql.Int(count),
 	}

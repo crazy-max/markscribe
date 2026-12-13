@@ -95,12 +95,12 @@ func (c *loggingGitHubClient) Do(req *http.Request) (*http.Response, error) {
 	return resp, nil
 }
 
-func queryGitHub(ctx context.Context, operation string, query interface{}, variables map[string]interface{}) error {
+func queryGitHub(ctx context.Context, operation string, query any, variables map[string]any) error {
 	start := time.Now()
 	logger := slog.Default().With("operation", operation, "query_id", gitHubQuerySequence.Add(1))
 	ctx = context.WithValue(ctx, gitHubQueryLogKey{}, logger)
 	// Only log known, non-secret query inputs. Never log HTTP headers or bodies.
-	inputs := make(map[string]interface{})
+	inputs := make(map[string]any)
 	for _, key := range []string{"username", "owner", "name", "count", "after", "isFork", "author"} {
 		if value, ok := variables[key]; ok {
 			inputs[key] = value
@@ -114,8 +114,7 @@ func queryGitHub(ctx context.Context, operation string, query interface{}, varia
 	logger.Info("GitHub query started", "variables", string(encoded), "query", shape)
 	err = gitHubClient.Query(ctx, query, variables)
 	if err != nil {
-		var graphqlErrors graphql.Errors
-		if errors.As(err, &graphqlErrors) {
+		if graphqlErrors, ok := errors.AsType[graphql.Errors](err); ok {
 			logGitHubErrors(logger, graphqlErrors)
 		}
 		logger.Error("GitHub query failed", "duration", time.Since(start), "error_type", fmt.Sprintf("%T", err))

@@ -30,7 +30,7 @@ func login() (*graphql.Client, error) {
 
 	client := graphql.NewClient(literalURL, http.DefaultClient)
 	m := loginM{}
-	if err := client.Mutate(context.Background(), &m, map[string]interface{}{
+	if err := client.Mutate(context.Background(), &m, map[string]any{
 		"email":    graphql.String(auth.Email),
 		"password": graphql.String(auth.Password),
 	}); err != nil {

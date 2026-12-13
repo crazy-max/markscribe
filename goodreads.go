@@ -1,8 +1,9 @@
 package main
 
 import (
-	"github.com/KyleBanks/goodreads/responses"
 	"log/slog"
+
+	"github.com/KyleBanks/goodreads/responses"
 )
 
 func goodReadsReviews(count int) []responses.Review {

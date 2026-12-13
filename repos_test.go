@@ -22,19 +22,19 @@ func TestRepositoryQueriesUseScalarStarCount(t *testing.T) {
 		if strings.Contains(req.Query, "stargazers") || !strings.Contains(req.Query, "stargazerCount") {
 			t.Errorf("expected scalar star count, got %s", req.Query)
 		}
-		fields := map[string]interface{}{
+		fields := map[string]any{
 			"nameWithOwner": "moby/moby", "url": "https://github.com/moby/moby",
 			"description": "Moby", "isPrivate": false, "stargazerCount": 70000,
 		}
 		if strings.Contains(req.Query, "releases(") {
-			fields["releases"] = map[string]interface{}{"nodes": []interface{}{
-				map[string]interface{}{"tagName": "v1", "publishedAt": "2026-09-14T00:00:00Z"},
+			fields["releases"] = map[string]any{"nodes": []any{
+				map[string]any{"tagName": "v1", "publishedAt": "2026-09-14T00:00:00Z"},
 			}}
 		} else {
 			fields["isFork"] = false
 		}
 		w.Header().Set("Content-Type", "application/json")
-		if err := json.NewEncoder(w).Encode(map[string]interface{}{"data": map[string]interface{}{"repository": fields}}); err != nil {
+		if err := json.NewEncoder(w).Encode(map[string]any{"data": map[string]any{"repository": fields}}); err != nil {
 			t.Error(err)
 		}
 	}))
@@ -43,7 +43,7 @@ func TestRepositoryQueriesUseScalarStarCount(t *testing.T) {
 	gitHubClient = newGitHubGraphQLClient(server.URL, server.Client(), 0)
 	t.Cleanup(func() { gitHubClient = previous })
 	var query contributionRepositoryQuery
-	if err := queryGitHub(context.Background(), "test", &query, map[string]interface{}{
+	if err := queryGitHub(context.Background(), "test", &query, map[string]any{
 		"owner": graphql.String("moby"), "name": graphql.String("moby"),
 	}); err != nil {
 		t.Fatal(err)
@@ -62,8 +62,8 @@ func TestRecentReleasesQueriesViewerRepositories(t *testing.T) {
 
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		var req struct {
-			Query     string                 `json:"query"`
-			Variables map[string]interface{} `json:"variables"`
+			Query     string         `json:"query"`
+			Variables map[string]any `json:"variables"`
 		}
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 			t.Fatal(err)
@@ -123,7 +123,7 @@ func TestRecentReleasesQueriesViewerRepositories(t *testing.T) {
 			if !strings.Contains(query, "releases(first:10,orderBy:{field:CREATED_AT,direction:DESC})") {
 				t.Fatalf("expected release query, got %s", req.Query)
 			}
-			releasesByRepo := map[interface{}]string{
+			releasesByRepo := map[any]string{
 				"older": `[
 					{
 						"name": "v1.0.0",
@@ -289,7 +289,7 @@ func TestRecentReleasesWrapsReleaseQueryErrors(t *testing.T) {
 }
 
 func TestRecentReleaseQueryAvoidsContributionAggregates(t *testing.T) {
-	query, err := graphql.ConstructQuery(&recentContributionRepositoriesQuery{}, map[string]interface{}{
+	query, err := graphql.ConstructQuery(&recentContributionRepositoriesQuery{}, map[string]any{
 		"after": (*graphql.String)(nil),
 	})
 	if err != nil {
