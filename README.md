@@ -27,13 +27,9 @@ ___
   - [Your published gists](#your-published-gists)
   - [Your latest followers](#your-latest-followers)
   - [Your sponsors](#your-sponsors)
-  - [Your GoodReads reviews](#your-goodreads-reviews)
-  - [Your GoodReads currently reading books](#your-goodreads-currently-reading-books)
-  - [Your Literal.club currently reading books](#your-literalclub-currently-reading-books)
 - [Template Engine](#template-engine)
 - [Template Helpers](#template-helpers)
 - [GitHub Authentication](#github-authentication)
-- [GoodReads API key](#goodreads-api-key)
 - [FAQ](#faq)
 
 ## Usage
@@ -258,37 +254,6 @@ Created: {{humanize .CreatedAt}}
 This function requires GitHub authentication with the following API scopes:
 `repo:status`, `public_repo`, `read:user`, `read:org`.
 
-### Your GoodReads reviews
-
-```gotmpl
-{{range goodReadsReviews 5}}
-- {{.Book.Title}} - {{.Book.Link}} - {{.Rating}} - {{humanize .DateUpdated}}
-{{- end}}
-```
-
-This function requires GoodReads API key!
-
-### Your GoodReads currently reading books
-
-```gotmpl
-{{range goodReadsCurrentlyReading 5}}
-- {{.Book.Title}} - {{.Book.Link}} - {{humanize .DateUpdated}}
-{{- end}}
-```
-
-This function requires GoodReads API key!
-
-### Your Literal.club currently reading books
-
-```gotmpl
-{{range literalClubCurrentlyReading 5}}
-- {{.Title}} - {{.Subtitle}} - {{.Description}} - https://literal.club/_YOUR_USERNAME_/book/{{.Slug}}
-  {{- range .Authors }}{{ .Name }}{{ end }}
-{{- end}}
-```
-
-This function requires a `LITERAL_EMAIL` and `LITERAL_PASSWORD`.
-
 ## Template Engine
 
 markscribe uses Go's powerful template engine. You can find its documentation
@@ -317,14 +282,6 @@ valid GitHub token in an environment variable called `GITHUB_TOKEN`. You can
 create a new token by going to your profile settings:
 
 `Developer settings` > `Personal access tokens` > `Generate new token`
-
-## GoodReads API key
-
-In order to access some of GoodReads' API, markscribe requires you to provide a
-valid GoodReads key in an environment variable called `GOODREADS_TOKEN`. You can
-create a new token by going [here](https://www.goodreads.com/api/keys).
-Then you need to go to your repository and add it, `Settings -> Secrets -> New secret`.
-You also need to set your GoodReads user ID in your secrets as `GOODREADS_USER_ID`.
 
 ## FAQ
 
