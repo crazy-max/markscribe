@@ -8,9 +8,9 @@ import (
 
 // Defer the returned function directly so panics are logged and propagated to
 // the template engine without changing its error handling.
-func logOperation(name string, fields ...interface{}) func() {
+func logOperation(name string, fields ...any) func() {
 	start := time.Now()
-	fields = append([]interface{}{"operation", name}, fields...)
+	fields = append([]any{"operation", name}, fields...)
 	slog.Info("Operation started", fields...)
 	return func() {
 		fields = append(fields, "duration", time.Since(start))

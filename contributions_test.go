@@ -24,7 +24,7 @@ func TestContributionDiscoveryPaginatesBeforeRanking(t *testing.T) {
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				var req struct {
 					Query     string
-					Variables map[string]interface{}
+					Variables map[string]any
 				}
 				if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 					t.Error(err)
@@ -75,7 +75,7 @@ func TestContributionDiscoveryPaginatesBeforeRanking(t *testing.T) {
 				case strings.Contains(query, "history("):
 					name := req.Variables["name"].(string)
 					histories[name]++
-					if !reflect.DeepEqual(req.Variables["author"], map[string]interface{}{"id": "USERID"}) {
+					if !reflect.DeepEqual(req.Variables["author"], map[string]any{"id": "USERID"}) {
 						t.Errorf("unexpected author: %v", req.Variables["author"])
 					}
 					nodes := `[]`
@@ -146,8 +146,8 @@ func TestRecentContributionsQueriesRecentRepositoriesAndCommitHistory(t *testing
 
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		var req struct {
-			Query     string                 `json:"query"`
-			Variables map[string]interface{} `json:"variables"`
+			Query     string         `json:"query"`
+			Variables map[string]any `json:"variables"`
 		}
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 			t.Fatal(err)
@@ -224,7 +224,7 @@ func TestRecentContributionsQueriesRecentRepositoriesAndCommitHistory(t *testing
 			}`)
 		case strings.Contains(query, "history(first:1,author:$author)"):
 			historyQueries++
-			author, ok := req.Variables["author"].(map[string]interface{})
+			author, ok := req.Variables["author"].(map[string]any)
 			if !ok {
 				t.Fatalf("expected author variable object, got %#v", req.Variables["author"])
 			}
@@ -232,7 +232,7 @@ func TestRecentContributionsQueriesRecentRepositoriesAndCommitHistory(t *testing
 				t.Fatalf("unexpected author ID: %#v", got)
 			}
 
-			authoredDateByRepo := map[interface{}]string{
+			authoredDateByRepo := map[any]string{
 				"older": "2026-07-28T06:00:00Z",
 				"newer": "2026-07-28T07:00:00Z",
 			}
@@ -291,7 +291,7 @@ func TestRecentContributionsQueriesRecentRepositoriesAndCommitHistory(t *testing
 }
 
 func TestRecentContributionQueriesUseTimeScalars(t *testing.T) {
-	repositoriesQuery, err := graphql.ConstructQuery(&recentContributionRepositoriesQuery{}, map[string]interface{}{
+	repositoriesQuery, err := graphql.ConstructQuery(&recentContributionRepositoriesQuery{}, map[string]any{
 		"after": (*graphql.String)(nil),
 	})
 	if err != nil {
@@ -311,7 +311,7 @@ func TestRecentContributionQueriesUseTimeScalars(t *testing.T) {
 		t.Fatalf("expected query to exclude forks, got %s", repositoriesQuery)
 	}
 
-	commitQuery, err := graphql.ConstructQuery(&recentContributionCommitQuery{}, map[string]interface{}{
+	commitQuery, err := graphql.ConstructQuery(&recentContributionCommitQuery{}, map[string]any{
 		"owner":  graphql.String("example"),
 		"name":   graphql.String("repo"),
 		"author": gitHubCommitAuthor{ID: "USERID"},

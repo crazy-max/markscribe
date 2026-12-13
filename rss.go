@@ -25,7 +25,6 @@ func rssFeed(url string, count int) []RSSEntry {
 	}
 
 	for _, v := range feed.Items {
-
 		r = append(r, RSSEntry{
 			Title:       v.Title,
 			URL:         v.Link,

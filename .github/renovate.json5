@@ -5,7 +5,7 @@
     "helpers:pinGitHubActionDigestsToSemver",
     "helpers:githubDigestChangelogs"
   ],
-  "enabledManagers": ["gomod", "github-actions"],
+  "enabledManagers": ["gomod", "github-actions", "custom.regex"],
   "postUpdateOptions": ["gomodTidy", "gomodUpdateImportPaths"],
   "env": {
     "GOFLAGS": "-mod=mod -modcacherw"
@@ -20,6 +20,15 @@
   "labels": ["dependencies"],
   "semanticCommits": "disabled",
   "commitMessagePrefix": "deps{{#if isVulnerabilityAlert}}(security){{/if}}:",
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["**/*Dockerfile*"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: versioning=(?<versioning>\\S+))?[ \\t]*\\r?\\n[ \\t]*ARG[ \\t]+\\w+=\"?(?<currentValue>[^\\s\"]+)\"?"
+      ]
+    }
+  ],
   "packageRules": [
     {
       "matchManagers": ["gomod"],

@@ -24,7 +24,7 @@ func gists(count int) []Gist {
 	defer logOperation("gists", "count", count)()
 
 	var gists []Gist
-	variables := map[string]interface{}{
+	variables := map[string]any{
 		"username": graphql.String(username),
 		"count":    graphql.Int(count),
 	}

@@ -57,7 +57,7 @@ func recentPullRequests(count int) []PullRequest {
 	defer logOperation("recentPullRequests", "count", count)()
 
 	var pullRequests []PullRequest
-	variables := map[string]interface{}{
+	variables := map[string]any{
 		"username": graphql.String(username),
 		"count":    graphql.Int(count + 1), // +1 in case we encounter the meta-repo itself
 	}
@@ -88,7 +88,7 @@ func recentRepos(count int) []Repo {
 	defer logOperation("recentRepos", "count", count)()
 
 	var repos []Repo
-	variables := map[string]interface{}{
+	variables := map[string]any{
 		"username": graphql.String(username),
 		"count":    graphql.Int(count + 1), // +1 in case we encounter the meta-repo itself
 		"isFork":   graphql.Boolean(false),
@@ -117,7 +117,7 @@ func recentForks(count int) []Repo {
 	defer logOperation("recentForks", "count", count)()
 
 	var repos []Repo
-	variables := map[string]interface{}{
+	variables := map[string]any{
 		"username": graphql.String(username),
 		"count":    graphql.Int(count + 1), // +1 in case we encounter the meta-repo itself
 		"isFork":   graphql.Boolean(true),
@@ -185,7 +185,7 @@ func recentRelease(nameWithOwner string) (Release, bool) {
 	}
 
 	var query recentReleaseQuery
-	variables := map[string]interface{}{
+	variables := map[string]any{
 		"owner": graphql.String(owner),
 		"name":  graphql.String(name),
 	}
@@ -216,7 +216,7 @@ func recentRelease(nameWithOwner string) (Release, bool) {
 
 func repo(owner, name string) Repo {
 	defer logOperation("repo", "owner", owner, "name", name)()
-	variables := map[string]interface{}{
+	variables := map[string]any{
 		"owner": graphql.String(owner),
 		"name":  graphql.String(name),
 	}
