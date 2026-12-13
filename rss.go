@@ -1,10 +1,11 @@
 package main
 
 import (
+	"context"
 	"log/slog"
 	"time"
 
-	"github.com/mmcdole/gofeed"
+	"github.com/mmcdole/gofeed/v2"
 )
 
 // RSSEntry represents a single RSS entry.
@@ -18,8 +19,7 @@ func rssFeed(url string, count int) []RSSEntry {
 	defer logOperation("rssFeed", "count", count)()
 	var r []RSSEntry
 
-	fp := gofeed.NewParser()
-	feed, err := fp.ParseURL(url)
+	feed, err := gofeed.ParseURL(context.Background(), url)
 	if err != nil {
 		panic(err)
 	}
@@ -28,7 +28,7 @@ func rssFeed(url string, count int) []RSSEntry {
 		r = append(r, RSSEntry{
 			Title:       v.Title,
 			URL:         v.Link,
-			PublishedAt: *v.PublishedParsed,
+			PublishedAt: v.Published,
 		})
 		if len(r) == count {
 			break
