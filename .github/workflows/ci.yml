@@ -12,13 +12,12 @@ on:
   push:
     branches:
       - 'master'
-      - 'dev'
     tags:
       - 'v*'
   pull_request:
 
 env:
-  GO_VERSION: 1.26
+  GO_VERSION: "1.26"
 
 jobs:
   build:

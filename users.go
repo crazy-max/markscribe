@@ -56,7 +56,7 @@ func recentFollowers(count int) []User {
 
 /*
 {
-  user(login: "muesli") {
+  user(login: "crazy-max") {
     login
     followers(first: 10) {
       totalCount

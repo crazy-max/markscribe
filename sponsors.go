@@ -61,7 +61,7 @@ func sponsors(count int) []Sponsor {
 
 /*
 {
-  user(login: "muesli") {
+  user(login: "crazy-max") {
     login
     sponsorshipsAsMaintainer(first: 100) {
       totalCount
