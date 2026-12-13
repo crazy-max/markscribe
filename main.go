@@ -9,15 +9,12 @@ import (
 	"text/template"
 	"time"
 
-	"github.com/KyleBanks/goodreads"
 	graphql "github.com/hasura/go-graphql-client"
 )
 
 var (
-	gitHubClient    *graphql.Client
-	goodReadsClient *goodreads.Client
-	goodReadsID     string
-	username        string
+	gitHubClient *graphql.Client
+	username     string
 
 	write = flag.String("write", "", "write output to")
 )
@@ -57,11 +54,6 @@ func run() int {
 		"repo":                repo,
 		/* RSS */
 		"rss": rssFeed,
-		/* GoodReads */
-		"goodReadsReviews":          goodReadsReviews,
-		"goodReadsCurrentlyReading": goodReadsCurrentlyReading,
-		/* Literal.club */
-		"literalClubCurrentlyReading": literalClubCurrentlyReading,
 		/* Utils */
 		"humanize": humanized,
 		"reverse":  reverse,
@@ -75,12 +67,8 @@ func run() int {
 	}
 
 	gitHubToken := os.Getenv("GITHUB_TOKEN")
-	goodReadsToken := os.Getenv("GOODREADS_TOKEN")
-	goodReadsID = os.Getenv("GOODREADS_USER_ID")
-	slog.Info("Initializing API clients", "github_authenticated", gitHubToken != "", "goodreads_authenticated", goodReadsToken != "")
-
+	slog.Info("Initializing GitHub client", "github_authenticated", gitHubToken != "")
 	gitHubClient = newGitHubClient(gitHubToken)
-	goodReadsClient = goodreads.NewClient(goodReadsToken)
 
 	if len(gitHubToken) > 0 {
 		username, err = getUsername()
