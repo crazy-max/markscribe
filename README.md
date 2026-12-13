@@ -1,11 +1,18 @@
+<p align="center">
+  <a href="https://github.com/crazy-max/markscribe/releases/latest"><img src="https://img.shields.io/github/release/crazy-max/markscribe.svg?style=flat-square" alt="GitHub release"></a>
+  <a href="https://github.com/crazy-max/markscribe/releases/latest"><img src="https://img.shields.io/github/downloads/crazy-max/markscribe/total.svg?style=flat-square" alt="Total downloads"></a>
+  <a href="https://github.com/crazy-max/markscribe/actions"><img src="https://img.shields.io/github/actions/workflow/status/crazy-max/markscribe/ci.yml?label=ci&amp;logo=github&amp;style=flat-square" alt="CI Status"></a>
+  <a href="https://codecov.io/gh/crazy-max/markscribe"><img src="https://img.shields.io/codecov/c/github/crazy-max/markscribe?logo=codecov&amp;style=flat-square" alt="Codecov"></a>
+  <a href="https://hub.docker.com/r/crazymax/markscribe/"><img src="https://img.shields.io/docker/stars/crazymax/markscribe.svg?style=flat-square&amp;logo=docker" alt="Docker Stars"></a>
+  <a href="https://hub.docker.com/r/crazymax/markscribe/"><img src="https://img.shields.io/docker/pulls/crazymax/markscribe.svg?style=flat-square&amp;logo=docker" alt="Docker Pulls"></a>
+  <br />
+  <a href="https://github.com/sponsors/crazy-max"><img src="https://img.shields.io/badge/sponsor-crazy--max-181717.svg?logo=github&amp;style=flat-square" alt="Become a sponsor"></a>
+  <a href="https://www.paypal.me/crazyws"><img src="https://img.shields.io/badge/donate-paypal-00457c.svg?logo=paypal&amp;style=flat-square" alt="Donate via PayPal"></a>
+</p>
+
 # markscribe
 
-[![CI Status](https://img.shields.io/github/actions/workflow/status/crazy-max/markscribe/ci.yml?label=ci&logo=github&style=flat-square)](https://github.com/crazy-max/markscribe/actions)
-[![Codecov](https://img.shields.io/codecov/c/github/crazy-max/markscribe?logo=codecov&style=flat-square)](https://codecov.io/gh/crazy-max/markscribe)
-[![Become a sponsor](https://img.shields.io/badge/sponsor-crazy--max-181717.svg?logo=github&style=flat-square)](https://github.com/sponsors/crazy-max)
-[![Donate via PayPal](https://img.shields.io/badge/donate-paypal-00457c.svg?logo=paypal&style=flat-square)](https://www.paypal.me/crazyws)
-
-Your personal markdown scribe with template-engine and Git(Hub) & RSS powers 📜
+Render Markdown templates with GitHub and RSS data.
 
 This project began as a fork of [muesli/markscribe](https://github.com/muesli/markscribe)
 and is maintained independently.
@@ -36,14 +43,14 @@ ___
 
 Render a template to stdout:
 
-```console
-$ markscribe template.tpl
+```sh
+markscribe template.tpl
 ```
 
 Render to a file:
 
-```console
-$ markscribe -write /tmp/output.md template.tpl
+```sh
+markscribe -write /tmp/output.md template.tpl
 ```
 
 Diagnostic logs are written to stderr by default. They include template stages,
@@ -59,16 +66,25 @@ substantial log output.
 
 To save diagnostics separately from the generated Markdown:
 
-```console
-$ markscribe -write README.md templates/README.md.tpl 2>markscribe.log
+```sh
+markscribe -write README.md templates/README.md.tpl 2>markscribe.log
 ```
 
 ## Installation
 
-To install markscribe, simply run:
+Download the archive for your platform from [GitHub Releases](https://github.com/crazy-max/markscribe/releases).
 
-```console
-$ go install github.com/crazy-max/markscribe
+Container images are also available as `crazymax/markscribe` on Docker Hub and
+`ghcr.io/crazy-max/markscribe` on GHCR:
+
+```sh
+docker run --rm -v "$PWD:/work" -w /work -e GITHUB_TOKEN crazymax/markscribe template.tpl
+```
+
+To install with Go:
+
+```sh
+go install github.com/crazy-max/markscribe@latest
 ```
 
 ## Templates

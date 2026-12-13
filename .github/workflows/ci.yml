@@ -16,6 +16,12 @@ on:
       - 'v*'
   pull_request:
 
+env:
+  DOCKERHUB_SLUG: crazymax/markscribe
+  GHCR_SLUG: ghcr.io/${{ github.repository }}
+  DESTDIR: ./bin
+  DOCKER_BUILD_SUMMARY: false
+
 jobs:
   prepare:
     runs-on: ubuntu-26.04
@@ -54,24 +60,6 @@ jobs:
           source: .
           targets: ${{ matrix.target }}
 
-  build:
-    runs-on: ubuntu-26.04
-    steps:
-      -
-        name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      -
-        name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-      -
-        name: Build
-        uses: docker/bake-action@59cb1203cd42bcefd40a1b6d73b589e48c86040e # v7.5.0
-        with:
-          source: .
-          targets: binary
-
   test:
     runs-on: ubuntu-26.04
     permissions:
@@ -100,3 +88,162 @@ jobs:
           files: bin/coverage/coverage.txt
           use_oidc: true
           disable_file_fixes: true # needed for Go language https://docs.codecov.com/docs/fixing-reports
+
+  artifacts:
+    uses: docker/github-builder/.github/workflows/bake.yml@bb1eb9fb69408ac52395fb21f49c6b52d564529a # v1.20.0
+    permissions:
+      contents: read # same as global permissions
+      id-token: write # for signing attestations with GitHub OIDC Token
+    with:
+      runner: ubuntu-26.04
+      target: artifact-all
+      output: local
+      artifact-name: markscribe
+      artifact-upload: true
+      sbom: true
+      sign: ${{ github.event_name == 'push' }}
+      set: |
+        *.args.GIT_FETCH_HISTORY=1
+
+  artifacts-finalize:
+    runs-on: ubuntu-26.04
+    needs:
+      - artifacts
+    steps:
+      -
+        name: Download artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ needs.artifacts.outputs.artifact-name }}
+          path: /tmp/buildx-output
+      -
+        name: Rename provenance and sbom
+        run: |
+          for pdir in /tmp/buildx-output/*/; do
+            (
+              cd "$pdir"
+              binname=$(find . -name 'markscribe_*')
+              filename=$(basename "$binname" | sed -E 's/\.(tar\.gz|zip)$//')
+              mv "provenance.json" "${filename}.provenance.json"
+              mv "sbom-binary.spdx.json" "${filename}.sbom.json"
+              find . -name 'sbom*.json' -exec rm {} \;
+              if [ -f "provenance.sigstore.json" ]; then
+                mv "provenance.sigstore.json" "${filename}.sigstore.json"
+              fi
+            )
+          done
+          mkdir -p "${{ env.DESTDIR }}"
+          mv /tmp/buildx-output/**/* "${{ env.DESTDIR }}/"
+      -
+        name: List artifacts
+        working-directory: ${{ env.DESTDIR }}
+        run: |
+          tree -nh .
+      -
+        name: Check artifacts
+        working-directory: ${{ env.DESTDIR }}
+        run: |
+          find . -type f -exec file -e ascii -- {} +
+      -
+        name: Upload release binaries
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: ${{ env.DESTDIR }}/*
+          if-no-files-found: error
+
+  release:
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write # required to create GitHub release
+    needs:
+      - artifacts-finalize
+      - validate
+      - test
+    steps:
+      -
+        name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      -
+        name: Download release binaries
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: ${{ env.DESTDIR }}/artifact
+          name: release
+      -
+        name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      -
+        name: Build
+        uses: docker/bake-action@59cb1203cd42bcefd40a1b6d73b589e48c86040e # v7.5.0
+        with:
+          source: .
+          targets: release
+          provenance: false
+      -
+        name: List artifacts
+        working-directory: ${{ env.DESTDIR }}/release
+        run: |
+          tree -nh .
+      -
+        name: GitHub Release
+        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
+        with:
+          draft: true
+          files: |
+            ${{ env.DESTDIR }}/release/*
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  image-prepare:
+    runs-on: ubuntu-26.04
+    outputs:
+      repo-slugs: |
+        ${{ env.DOCKERHUB_SLUG }}
+        ${{ env.GHCR_SLUG }}
+    steps:
+      # FIXME: can't use env object in reusable workflow inputs: https://github.com/orgs/community/discussions/26671
+      - run: echo "Exposing env vars for reusable workflow"
+
+  image:
+    uses: docker/github-builder/.github/workflows/bake.yml@bb1eb9fb69408ac52395fb21f49c6b52d564529a # v1.20.0
+    permissions:
+      contents: read # same as global permissions
+      packages: write # required to push to GHCR
+      id-token: write # for signing attestations with GitHub OIDC Token
+    needs:
+      - image-prepare
+      - artifacts-finalize
+      - validate
+      - test
+    with:
+      runner: ubuntu-26.04
+      target: image-all
+      output: image
+      push: ${{ github.event_name == 'push' }}
+      sbom: true
+      set-meta-labels: true
+      meta-images: |
+        ${{ needs.image-prepare.outputs.repo-slugs }}
+      meta-tags: |
+        type=semver,pattern={{version}}
+        type=semver,pattern={{major}}.{{minor}}
+        type=ref,event=pr
+        type=edge
+      meta-labels: |
+        org.opencontainers.image.title=markscribe
+        org.opencontainers.image.description=Render Markdown templates with GitHub and RSS data
+        org.opencontainers.image.vendor=CrazyMax
+      set: |
+        *.args.GIT_FETCH_HISTORY=1
+    secrets:
+      registry-auths: |
+        - registry: docker.io
+          username: ${{ vars.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+        - registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GITHUB_TOKEN }}

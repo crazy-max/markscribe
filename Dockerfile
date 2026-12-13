@@ -53,6 +53,22 @@ EOT
 FROM scratch AS test-coverage
 COPY --from=test /tmp/coverage.txt /
 
+FROM base AS version
+RUN apk add --no-cache git
+ARG GIT_FETCH_HISTORY=0
+RUN --mount=target=.,rw <<EOT
+  set -eu
+  if [ "$GIT_FETCH_HISTORY" = 1 ]; then
+    if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
+      git fetch --unshallow --tags origin
+    else
+      git fetch --tags origin
+    fi
+  fi
+  version=$(git describe --match 'v[0-9]*' --dirty='.m' --always --tags)
+  echo "$version" | tee /tmp/.version
+EOT
+
 FROM base AS build
 COPY --from=xx / /
 RUN apk add --no-cache file
@@ -62,8 +78,54 @@ RUN --mount=type=bind,target=. \
     --mount=type=cache,target=/root/.cache/go-build \
   xx-go build -trimpath -o /out/markscribe . && xx-verify --static /out/markscribe
 
-FROM scratch AS binary
-COPY --from=build /out/ /
+FROM scratch AS binary-unix
+COPY --link --from=build /out/markscribe /
+
+FROM scratch AS binary-windows
+COPY --link --from=build /out/markscribe /markscribe.exe
+
+FROM binary-unix AS binary-darwin
+FROM binary-unix AS binary-linux
+FROM binary-$TARGETOS AS binary
+# enable scanning for this stage
+ARG BUILDKIT_SBOM_SCAN_STAGE=true
+
+FROM base AS build-artifact
+RUN apk add --no-cache bash tar zip
+WORKDIR /work
+ARG TARGETOS
+ARG TARGETARCH
+ARG TARGETVARIANT
+RUN --mount=type=bind,target=/src \
+    --mount=type=bind,from=binary,target=/build \
+    --mount=type=bind,from=version,source=/tmp/.version,target=/tmp/.version <<EOT
+  set -ex
+  mkdir /out
+  version=$(cat /tmp/.version)
+  cp /build/* /src/LICENSE /src/README.md .
+  if [ "$TARGETOS" = "windows" ]; then
+    zip -r "/out/markscribe_${version#v}_${TARGETOS}_${TARGETARCH}${TARGETVARIANT}.zip" .
+  else
+    tar -czvf "/out/markscribe_${version#v}_${TARGETOS}_${TARGETARCH}${TARGETVARIANT}.tar.gz" .
+  fi
+EOT
+
+FROM scratch AS artifact
+COPY --link --from=build-artifact /out /
+
+FROM scratch AS artifacts
+FROM base AS releaser
+RUN apk add --no-cache bash coreutils
+WORKDIR /out
+RUN --mount=from=artifacts,source=.,target=/artifacts <<EOT
+  set -e
+  cp /artifacts/**/* /out/ 2>/dev/null || cp /artifacts/* /out/
+  sha256sum -b markscribe_* > ./checksums.txt
+  sha256sum -c --strict checksums.txt
+EOT
+
+FROM scratch AS release
+COPY --link --from=releaser /out /
 
 FROM scratch AS image
 COPY --from=base /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
