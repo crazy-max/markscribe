@@ -1,11 +1,40 @@
 # markscribe
 
-[![Build Status](https://github.com/crazy-max/markscribe/workflows/ci/badge.svg)](https://github.com/crazy-max/markscribe/actions)
+[![CI Status](https://img.shields.io/github/actions/workflow/status/crazy-max/markscribe/ci.yml?label=ci&logo=github&style=flat-square)](https://github.com/crazy-max/markscribe/actions)
+[![Codecov](https://img.shields.io/codecov/c/github/crazy-max/markscribe?logo=codecov&style=flat-square)](https://codecov.io/gh/crazy-max/markscribe)
+[![Become a sponsor](https://img.shields.io/badge/sponsor-crazy--max-181717.svg?logo=github&style=flat-square)](https://github.com/sponsors/crazy-max)
+[![Donate via PayPal](https://img.shields.io/badge/donate-paypal-00457c.svg?logo=paypal&style=flat-square)](https://www.paypal.me/crazyws)
 
 Your personal markdown scribe with template-engine and Git(Hub) & RSS powers 📜
 
 This project began as a fork of [muesli/markscribe](https://github.com/muesli/markscribe)
 and is maintained independently.
+
+___
+
+- [Usage](#usage)
+- [Installation](#installation)
+- [Templates](#templates)
+- [Functions](#functions)
+  - [RSS feed](#rss-feed)
+  - [Your recent contributions](#your-recent-contributions)
+  - [Your recent pull requests](#your-recent-pull-requests)
+  - [Repositories you recently starred](#repositories-you-recently-starred)
+  - [Repositories you recently created](#repositories-you-recently-created)
+  - [Custom GitHub repository](#custom-github-repository)
+  - [Forks you recently created](#forks-you-recently-created)
+  - [Recent releases you contributed to](#recent-releases-you-contributed-to)
+  - [Your published gists](#your-published-gists)
+  - [Your latest followers](#your-latest-followers)
+  - [Your sponsors](#your-sponsors)
+  - [Your GoodReads reviews](#your-goodreads-reviews)
+  - [Your GoodReads currently reading books](#your-goodreads-currently-reading-books)
+  - [Your Literal.club currently reading books](#your-literalclub-currently-reading-books)
+- [Template Engine](#template-engine)
+- [Template Helpers](#template-helpers)
+- [GitHub Authentication](#github-authentication)
+- [GoodReads API key](#goodreads-api-key)
+- [FAQ](#faq)
 
 ## Usage
 
@@ -58,7 +87,7 @@ Rendered it looks a little like my own profile page: https://github.com/crazy-ma
 
 ### RSS feed
 
-```
+```gotmpl
 {{range rss "https://domain.tld/feed.xml" 5}}
 Title: {{.Title}}
 URL: {{.URL}}
@@ -73,7 +102,7 @@ their default branch. Repository discovery paginates your affiliated repositorie
 and repositories from your merged pull requests, then verifies commit authorship.
 The profile repository is excluded.
 
-```
+```gotmpl
 {{range recentContributions 10}}
 Name: {{.Repo.Name}}
 Description: {{.Repo.Description}}
@@ -87,7 +116,7 @@ This function requires GitHub authentication with the following API scopes:
 
 ### Your recent pull requests
 
-```
+```gotmpl
 {{range recentPullRequests 10}}
 Title: {{.Title}}
 URL: {{.URL}}
@@ -104,7 +133,7 @@ This function requires GitHub authentication with the following API scopes:
 
 ### Repositories you recently starred
 
-```
+```gotmpl
 {{range recentStars 10}}
 Name: {{.Repo.Name}}
 Description: {{.Repo.Description}}
@@ -118,7 +147,7 @@ This function requires GitHub authentication with the following API scopes:
 
 ### Repositories you recently created
 
-```
+```gotmpl
 {{range recentRepos 10}}
 Name: {{.Name}}
 Description: {{.Description}}
@@ -132,7 +161,7 @@ This function requires GitHub authentication with the following API scopes:
 
 ### Custom GitHub repository
 
-```
+```gotmpl
 {{with repo "crazy-max" "markscribe"}}
 Name: {{.Name}}
 Description: {{.Description}}
@@ -149,7 +178,7 @@ This function requires GitHub authentication with the following API scopes:
 
 ### Forks you recently created
 
-```
+```gotmpl
 {{range recentForks 10}}
 Name: {{.Name}}
 Description: {{.Description}}
@@ -174,7 +203,7 @@ discovery is reused by both functions during a render, so requesting recent
 releases does not repeat the repository scan or commit-history lookups. Failed
 discovery is not cached.
 
-```
+```gotmpl
 {{range recentReleases 10}}
 Name: {{.Name}}
 Git Tag: {{.LastRelease.TagName}}
@@ -188,7 +217,7 @@ This function requires GitHub authentication with the following API scopes:
 
 ### Your published gists
 
-```
+```gotmpl
 {{range gists 10}}
 Name: {{.Name}}
 Description: {{.Description}}
@@ -202,7 +231,7 @@ This function requires GitHub authentication with the following API scopes:
 
 ### Your latest followers
 
-```
+```gotmpl
 {{range followers 5}}
 Username: {{.Login}}
 Name: {{.Name}}
@@ -216,7 +245,7 @@ This function requires GitHub authentication with the following API scopes:
 
 ### Your sponsors
 
-```
+```gotmpl
 {{range sponsors 5}}
 Username: {{.User.Login}}
 Name: {{.User.Name}}
@@ -231,7 +260,7 @@ This function requires GitHub authentication with the following API scopes:
 
 ### Your GoodReads reviews
 
-```
+```gotmpl
 {{range goodReadsReviews 5}}
 - {{.Book.Title}} - {{.Book.Link}} - {{.Rating}} - {{humanize .DateUpdated}}
 {{- end}}
@@ -241,7 +270,7 @@ This function requires GoodReads API key!
 
 ### Your GoodReads currently reading books
 
-```
+```gotmpl
 {{range goodReadsCurrentlyReading 5}}
 - {{.Book.Title}} - {{.Book.Link}} - {{humanize .DateUpdated}}
 {{- end}}
@@ -251,7 +280,7 @@ This function requires GoodReads API key!
 
 ### Your Literal.club currently reading books
 
-```
+```gotmpl
 {{range literalClubCurrentlyReading 5}}
 - {{.Title}} - {{.Subtitle}} - {{.Description}} - https://literal.club/_YOUR_USERNAME_/book/{{.Slug}}
   {{- range .Authors }}{{ .Name }}{{ end }}
@@ -271,13 +300,13 @@ markscribe comes with a few handy template helpers:
 
 To format timestamps, call `humanize`:
 
-```
+```gotmpl
 {{humanize .Timestamp}}
 ```
 
 To reverse the order of a slice, call `reverse`:
 
-```
+```gotmpl
 {{reverse (rss "https://domain.tld/feed.xml" 5)}}
 ```
 
