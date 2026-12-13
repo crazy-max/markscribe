@@ -4,19 +4,22 @@
 
 Your personal markdown scribe with template-engine and Git(Hub) & RSS powers 📜
 
-## Fork
-
-This is a fork of [muesli/markscribe](https://github.com/muesli/markscribe).
+This project began as a fork of [muesli/markscribe](https://github.com/muesli/markscribe)
+and is maintained independently.
 
 ## Usage
 
 Render a template to stdout:
 
-    markscribe template.tpl
+```console
+$ markscribe template.tpl
+```
 
 Render to a file:
 
-    markscribe -write /tmp/output.md template.tpl
+```console
+$ markscribe -write /tmp/output.md template.tpl
+```
 
 Diagnostic logs are written to stderr by default. They include template stages,
 operation timings and result counts, GitHub query shapes and non-secret inputs,
@@ -31,13 +34,17 @@ substantial log output.
 
 To save diagnostics separately from the generated Markdown:
 
-    markscribe -write README.md templates/README.md.tpl 2>markscribe.log
+```console
+$ markscribe -write README.md templates/README.md.tpl 2>markscribe.log
+```
 
 ## Installation
 
 To install markscribe, simply run:
 
-    go install github.com/crazy-max/markscribe@dev
+```console
+$ go install github.com/crazy-max/markscribe@dev
+```
 
 ## Templates
 
@@ -296,4 +303,5 @@ Q: That's awesome, but can you expose more APIs and data?
 A: Of course, just open a new issue and let me know what you'd like to do with markscribe!
 
 Q: That's awesome, but I don't have my own server to run this on. Can you help?  
-A: Check out [readme-scribe](https://github.com/muesli/readme-scribe/), a GitHub Action that runs markscribe for you!
+A: I use GitHub Actions to update my profile README daily. Here's my
+[workflow](https://github.com/crazy-max/crazy-max/blob/master/.github/workflows/readme-scribe.yml).
