@@ -5,7 +5,7 @@ go 1.26.0
 require (
 	github.com/dustin/go-humanize v1.1.0
 	github.com/hasura/go-graphql-client v0.16.0
-	github.com/mmcdole/gofeed/v2 v2.0.0
+	github.com/mmcdole/gofeed/v2 v2.0.1
 	golang.org/x/oauth2 v0.38.0
 )
 
