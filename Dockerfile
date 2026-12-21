@@ -8,7 +8,7 @@ ARG XX_VERSION="1.10.0"
 # renovate: datasource=github-releases depName=golangci/golangci-lint
 ARG GOLANGCI_LINT_VERSION=v2.16.0
 # renovate: datasource=go depName=github.com/crazy-max/gopls-analyzers
-ARG GOPLS_ANALYZERS_VERSION=v0.3.0
+ARG GOPLS_ANALYZERS_VERSION=v0.4.0
 
 FROM --platform=$BUILDPLATFORM golangci/golangci-lint:${GOLANGCI_LINT_VERSION}-alpine AS golangci-lint
 
